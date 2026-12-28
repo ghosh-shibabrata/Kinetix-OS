@@ -93,11 +93,71 @@ body {
   background-color: #a1a1aa;
 }
 
+@keyframes welcomePulseDraw {
+  0% {
+    stroke-dashoffset: 64;
+    opacity: 0.25;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes welcomeFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes welcomeBarFill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.animate-pulse-draw {
+  stroke-dasharray: 64;
+  stroke-dashoffset: 64;
+  animation: welcomePulseDraw 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+
+.animate-welcome-up {
+  opacity: 0;
+  animation: welcomeFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards;
+}
+
+.animate-welcome-up-delay {
+  opacity: 0;
+  animation: welcomeFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.36s forwards;
+}
+
+.animate-welcome-bar {
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: welcomeBarFill 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-clinical-flash,
   .sim-dot,
   .animate-toast,
-  .animate-pulse {
+  .animate-pulse,
+  .animate-pulse-draw,
+  .animate-welcome-up,
+  .animate-welcome-up-delay,
+  .animate-welcome-bar {
     animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
   }
 }

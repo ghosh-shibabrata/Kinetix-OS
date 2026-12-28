@@ -13,6 +13,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { TherapistDispatchView } from "@/components/TherapistDispatchView";
 import { ToastStack } from "@/components/Toast";
 import { TopHeader } from "@/components/TopHeader";
+import { WelcomeIntro } from "@/components/WelcomeIntro";
 import {
   WhatsAppPanel,
   type CompletedIntakePayload,
@@ -846,6 +847,7 @@ export function KinetixApp() {
 
   return (
     <div className="flex min-h-screen w-full max-w-full overflow-x-clip bg-[#FAFAFA] text-zinc-950">
+      <WelcomeIntro />
       <Sidebar
         activeView={activeView}
         onSelectView={setActiveView}
