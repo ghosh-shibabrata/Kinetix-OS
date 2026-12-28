@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-clinical: #0f766e;
+  --color-clinical-hover: #115e59;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: #fafafa;
+  color: #09090b;
+}
+
+/* Subtle row highlight for newly synced live intake */
+@keyframes clinicalRowFlash {
+  0% {
+    background-color: rgba(15, 118, 110, 0.14);
+  }
+  55% {
+    background-color: rgba(15, 118, 110, 0.06);
+  }
+  100% {
+    background-color: rgba(240, 253, 250, 0.55);
+  }
+}
+
+.animate-clinical-flash {
+  animation: clinicalRowFlash 2.2s ease-out forwards;
+}
+
+/* Minimal typing indicator for simulator */
+@keyframes pulseDot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.sim-dot {
+  animation: pulseDot 1.1s infinite ease-in-out;
+}
+.sim-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.sim-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* Restrained toast reveal */
+@keyframes slideDownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-toast {
+  animation: slideDownFade 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Refined thin scrollbar */
+.clinical-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.clinical-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.clinical-scroll::-webkit-scrollbar-thumb {
+  background-color: #d4d4d8;
+  border-radius: 999px;
+}
+.clinical-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #a1a1aa;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-clinical-flash,
+  .sim-dot,
+  .animate-toast,
+  .animate-pulse {
+    animation: none !important;
+  }
+}
