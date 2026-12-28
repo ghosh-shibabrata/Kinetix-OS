@@ -3,7 +3,8 @@ export type AppView =
   | "operations"
   | "roster"
   | "dispatch"
-  | "reminders";
+  | "reminders"
+  | "summary";
 
 export type LocationScope =
   | "All Locations"
@@ -106,7 +107,14 @@ export interface IntakeCase {
   routingRule: string;
   isLiveNew?: boolean;
   transcript: ChatTranscriptItem[];
+  recoveryTrend: RecoveryPoint[];
+  soapNotes: SoapNoteEntry[];
+  consent: ConsentRecord;
+  documents: PatientDocumentItem[];
+  hepSent?: boolean;
 }
+
+export type PaymentStatus = "Paid" | "Deposit Paid" | "Pending";
 
 export interface RehabPackageRecord {
   id: string;
@@ -118,17 +126,68 @@ export interface RehabPackageRecord {
   totalSessions: number;
   completedSessions: number;
   totalValueInr: number;
+  paidAmountInr: number;
+  paymentStatus: PaymentStatus;
   nextSessionSlot: string;
   renewalStatus: "On Track" | "Auto-Renewal Trigger" | "Completed";
   startedDate: string;
 }
 
+export interface RecoveryPoint {
+  sessionLabel: string;
+  dateLabel: string;
+  painVas: number;
+  romDeg: number;
+}
+
+export interface SoapNoteEntry {
+  id: string;
+  dateLabel: string;
+  clinicianName: string;
+  painVas: number;
+  romDeg: number;
+  subjective: string;
+  objective: string;
+  assessment: string;
+  plan: string;
+}
+
+export interface PatientDocumentItem {
+  id: string;
+  title: string;
+  category: string;
+  uploadedAt: string;
+  sizeLabel: string;
+}
+
+export interface ConsentRecord {
+  signed: boolean;
+  signedAt: string;
+  allergies: string;
+  surgicalHistory: string;
+  primaryPainArea: string;
+}
+
+export interface WaitlistPatient {
+  id: string;
+  patientName: string;
+  phone: string;
+  condition: string;
+  preferredMode: VisitModality;
+  preferredWindow: string;
+  offered: boolean;
+}
 export type ReminderMessageType =
   | "Booking Confirmed"
   | "24h Reminder"
   | "2h Reminder"
   | "48h Post-Op Check-in"
-  | "Package Renewal Alert";
+  | "Package Renewal Alert"
+  | "Payment Link"
+  | "Exercise Plan"
+  | "On the Way Update"
+  | "Waitlist Slot Offer"
+  | "Video Link Sent";
 
 export type ReminderDeliveryStatus = "Delivered" | "Scheduled";
 

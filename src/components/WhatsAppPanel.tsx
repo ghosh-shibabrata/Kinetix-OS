@@ -421,7 +421,7 @@ export function WhatsAppPanel({
       {/* Transcript Surface */}
       <div
         ref={scrollRef}
-        className="clinical-scroll h-[470px] overflow-y-auto bg-[#FAFAFA] p-3.5 lg:h-[520px]"
+        className="clinical-scroll h-[410px] overflow-y-auto bg-[#FAFAFA] p-3 sm:h-[480px] sm:p-3.5 lg:h-[520px]"
       >
         <div className="flex flex-col gap-2.5">
           {messages.map((msg) => {
@@ -558,7 +558,7 @@ export function WhatsAppPanel({
                   key={opt.value}
                   type="button"
                   onClick={() => handleSelectModality(opt.value)}
-                  className="flex w-full items-center justify-between rounded-md border border-zinc-200 bg-white px-3 py-2 text-left transition-colors hover:border-teal-700 hover:bg-teal-50/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-teal-700 cursor-pointer"
+                  className="flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-0.5 rounded-md border border-zinc-200 bg-white px-3 py-2 text-left transition-colors hover:border-teal-700 hover:bg-teal-50/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-teal-700 cursor-pointer"
                 >
                   <span className="flex items-center gap-2 text-[12px] font-medium text-zinc-900">
                     <span className="text-teal-700">
@@ -647,7 +647,7 @@ export function WhatsAppPanel({
                     key={s}
                     type="button"
                     onClick={() => handleSelectSlot(s)}
-                    className="flex items-center justify-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-2 font-mono text-[11px] font-medium text-zinc-900 tabular-nums transition-colors hover:border-teal-700 hover:bg-teal-50/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-teal-700 cursor-pointer"
+                    className="flex items-center justify-center gap-1 rounded-md border border-zinc-200 bg-white px-2 py-2 font-mono text-[10.5px] font-medium text-zinc-900 tabular-nums transition-colors hover:border-teal-700 hover:bg-teal-50/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-teal-700 sm:gap-1.5 sm:px-2.5 sm:text-[11px] cursor-pointer"
                   >
                     <CalendarClock
                       className="h-3.5 w-3.5 shrink-0 text-teal-700"

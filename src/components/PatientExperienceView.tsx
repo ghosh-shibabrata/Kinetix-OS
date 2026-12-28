@@ -169,7 +169,7 @@ export function PatientExperienceView({
   return (
     <div className="space-y-4">
       {/* Intro & Mode Toggle Bar */}
-      <div className="flex flex-col justify-between gap-3 rounded-lg border border-zinc-200 bg-white px-5 py-4 md:flex-row md:items-center">
+      <div className="flex flex-col justify-between gap-3 rounded-lg border border-zinc-200 bg-white px-4 py-3.5 sm:px-5 sm:py-4 md:flex-row md:items-center">
         <div>
           <h2 className="text-[15px] font-semibold tracking-tight text-zinc-950">
             Patient Experience Preview
@@ -183,35 +183,37 @@ export function PatientExperienceView({
         <div
           role="tablist"
           aria-label="Booking channel mode"
-          className="inline-flex shrink-0 rounded-md border border-zinc-200 bg-[#FAFAFA] p-1"
+          className="flex w-full rounded-md border border-zinc-200 bg-[#FAFAFA] p-1 md:w-auto md:shrink-0"
         >
           <button
             type="button"
             role="tab"
             aria-selected={bookingMode === "whatsapp"}
             onClick={() => setBookingMode("whatsapp")}
-            className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
+            className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded px-2 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap sm:px-3 sm:text-[12px] md:flex-initial cursor-pointer ${
               bookingMode === "whatsapp"
                 ? "bg-white text-zinc-950 shadow-xs ring-1 ring-zinc-200"
                 : "text-zinc-500 hover:text-zinc-900"
             }`}
           >
-            <MessageSquare className="h-3.5 w-3.5 text-teal-700" strokeWidth={1.5} />
-            WhatsApp Booking Chat
+            <MessageSquare className="h-3.5 w-3.5 shrink-0 text-teal-700" strokeWidth={1.5} />
+            <span className="sm:hidden">WhatsApp Chat</span>
+            <span className="hidden sm:inline">WhatsApp Booking Chat</span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={bookingMode === "web"}
             onClick={() => setBookingMode("web")}
-            className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
+            className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded px-2 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap sm:px-3 sm:text-[12px] md:flex-initial cursor-pointer ${
               bookingMode === "web"
                 ? "bg-white text-zinc-950 shadow-xs ring-1 ring-zinc-200"
                 : "text-zinc-500 hover:text-zinc-900"
             }`}
           >
-            <Globe className="h-3.5 w-3.5 text-teal-700" strokeWidth={1.5} />
-            Direct Web Booking
+            <Globe className="h-3.5 w-3.5 shrink-0 text-teal-700" strokeWidth={1.5} />
+            <span className="sm:hidden">Web Booking</span>
+            <span className="hidden sm:inline">Direct Web Booking</span>
           </button>
         </div>
       </div>
@@ -260,7 +262,7 @@ export function PatientExperienceView({
           ) : (
             <div className="mx-auto max-w-[680px] overflow-hidden rounded-lg border border-zinc-200 bg-white">
               {/* Minimal Clinic Booking Header */}
-              <div className="border-b border-zinc-200 px-6 py-4">
+              <div className="border-b border-zinc-200 px-4 py-3.5 sm:px-6 sm:py-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-teal-700">
@@ -272,7 +274,7 @@ export function PatientExperienceView({
                   </div>
 
                   {!webConfirmed && (
-                    <div className="flex items-center gap-1.5 font-mono text-[11px] text-zinc-500">
+                    <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10.5px] text-zinc-500 sm:text-[11px]">
                       <span
                         className={`rounded px-2 py-0.5 ${
                           webStep === 1
@@ -305,7 +307,7 @@ export function PatientExperienceView({
                 </div>
               </div>
 
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 {webConfirmed ? (
                   <div className="space-y-4">
                     <div className="flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50/60 p-4">
@@ -508,7 +510,7 @@ export function PatientExperienceView({
                               key={s}
                               type="button"
                               onClick={() => setSlot(s)}
-                              className={`flex items-center justify-center gap-1.5 rounded-md border px-2.5 py-2 font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer ${
+                              className={`flex items-center justify-center gap-1 rounded-md border px-2 py-2 font-mono text-[10.5px] font-medium tabular-nums transition-colors sm:gap-1.5 sm:px-2.5 sm:text-[11px] cursor-pointer ${
                                 selected
                                   ? "border-teal-700 bg-teal-700 text-white"
                                   : "border-zinc-200 bg-white text-zinc-800 hover:border-zinc-300"

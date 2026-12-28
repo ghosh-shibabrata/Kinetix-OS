@@ -9,6 +9,7 @@ import type {
   LocationScope,
   RehabPackageRecord,
   VisitModality,
+  WaitlistPatient,
 } from "@/types/kinetix";
 
 export const INITIAL_BOOKINGS_TODAY = 18;
@@ -379,6 +380,58 @@ export const INITIAL_CASES: IntakeCase[] = [
       isPriority: true,
       timeShort: "10:41",
     }),
+    recoveryTrend: [
+      { sessionLabel: "S1", dateLabel: "14 Dec", painVas: 8, romDeg: 52 },
+      { sessionLabel: "S2", dateLabel: "19 Dec", painVas: 7, romDeg: 64 },
+      { sessionLabel: "S3", dateLabel: "28 Dec", painVas: 6, romDeg: 78 },
+    ],
+    soapNotes: [
+      {
+        id: "soap-2048-1",
+        dateLabel: "19 Dec 2026",
+        clinicianName: "Dr. Ananya Sen",
+        painVas: 7,
+        romDeg: 64,
+        subjective: "Mild anterior knee soreness after morning ambulation; icing helps.",
+        objective: "Active flexion 64 deg, trace effusion, intact surgical dressing.",
+        assessment: "Early post-ACL progression on target for Week 1 milestones.",
+        plan: "Continue quad sets, heel slides, and straight-leg raises 3x daily.",
+      },
+      {
+        id: "soap-2048-2",
+        dateLabel: "28 Dec 2026",
+        clinicianName: "Dr. Ananya Sen",
+        painVas: 6,
+        romDeg: 78,
+        subjective: "Reports improved confidence on stairs with knee brace.",
+        objective: "Active flexion 78 deg (+14 deg), good patellar glide, no redness.",
+        assessment: "Steady range-of-motion gain with reduced guarding.",
+        plan: "Progress to mini-squats (0-30 deg) and stationary bike warm-up.",
+      },
+    ],
+    consent: {
+      signed: true,
+      signedAt: "14 Dec 2026, 10:15 AM",
+      allergies: "None reported",
+      surgicalHistory: "Right ACL reconstruction (10 Dec 2026)",
+      primaryPainArea: "Right knee anterior joint line",
+    },
+    documents: [
+      {
+        id: "doc-2048-1",
+        title: "ACL_Surgical_Discharge_Summary.pdf",
+        category: "Discharge Note",
+        uploadedAt: "14 Dec 2026",
+        sizeLabel: "420 KB",
+      },
+      {
+        id: "doc-2048-2",
+        title: "Right_Knee_MRI_Report.pdf",
+        category: "Imaging",
+        uploadedAt: "14 Dec 2026",
+        sizeLabel: "1.1 MB",
+      },
+    ],
   },
   {
     id: "KR-2047",
@@ -417,6 +470,41 @@ export const INITIAL_CASES: IntakeCase[] = [
       isPriority: false,
       timeShort: "10:17",
     }),
+    recoveryTrend: [
+      { sessionLabel: "S1", dateLabel: "02 Dec", painVas: 8, romDeg: 45 },
+      { sessionLabel: "S3", dateLabel: "10 Dec", painVas: 6, romDeg: 56 },
+      { sessionLabel: "S5", dateLabel: "18 Dec", painVas: 4, romDeg: 66 },
+      { sessionLabel: "S7", dateLabel: "28 Dec", painVas: 3, romDeg: 72 },
+    ],
+    soapNotes: [
+      {
+        id: "soap-2047-1",
+        dateLabel: "18 Dec 2026",
+        clinicianName: "Dr. Kabir Mehta",
+        painVas: 4,
+        romDeg: 66,
+        subjective: "Sitting tolerance improved from 20 minutes to 50 minutes.",
+        objective: "SLR 66 deg bilateral; reduced lumbar paraspinal spasm.",
+        assessment: "Good response to core stabilization and traction.",
+        plan: "Advance bird-dog and hip hinge control; review ergonomic desk setup.",
+      },
+    ],
+    consent: {
+      signed: true,
+      signedAt: "02 Dec 2026, 09:40 AM",
+      allergies: "NSAID sensitivity",
+      surgicalHistory: "None",
+      primaryPainArea: "Lower lumbar spine (L4-L5)",
+    },
+    documents: [
+      {
+        id: "doc-2047-1",
+        title: "Lumbar_Spine_MRI_L4L5.pdf",
+        category: "Imaging",
+        uploadedAt: "02 Dec 2026",
+        sizeLabel: "980 KB",
+      },
+    ],
   },
   {
     id: "KR-2046",
@@ -456,6 +544,39 @@ export const INITIAL_CASES: IntakeCase[] = [
       isPriority: true,
       timeShort: "09:53",
     }),
+    recoveryTrend: [
+      { sessionLabel: "S1", dateLabel: "22 Dec", painVas: 8, romDeg: 55 },
+      { sessionLabel: "S2", dateLabel: "28 Dec", painVas: 7, romDeg: 68 },
+    ],
+    soapNotes: [
+      {
+        id: "soap-2046-1",
+        dateLabel: "22 Dec 2026",
+        clinicianName: "Dr. Ananya Sen",
+        painVas: 8,
+        romDeg: 55,
+        subjective: "Mild stiffness upon waking; pain well controlled with medication.",
+        objective: "Walker-assisted ambulation 12m; knee flexion 55 deg.",
+        assessment: "Safe early home mobilization post bilateral TKR.",
+        plan: "Cryotherapy 15 min post session and ankle pump hourly.",
+      },
+    ],
+    consent: {
+      signed: true,
+      signedAt: "22 Dec 2026, 11:05 AM",
+      allergies: "None reported",
+      surgicalHistory: "Bilateral Total Knee Replacement (16 Dec 2026)",
+      primaryPainArea: "Bilateral knee joints",
+    },
+    documents: [
+      {
+        id: "doc-2046-1",
+        title: "TKR_Orthopaedic_Protocol.pdf",
+        category: "Discharge Note",
+        uploadedAt: "22 Dec 2026",
+        sizeLabel: "510 KB",
+      },
+    ],
   },
   {
     id: "KR-2045",
@@ -495,6 +616,41 @@ export const INITIAL_CASES: IntakeCase[] = [
       isPriority: false,
       timeShort: "09:30",
     }),
+    recoveryTrend: [
+      { sessionLabel: "S1", dateLabel: "19 Nov", painVas: 5, romDeg: 40 },
+      { sessionLabel: "S6", dateLabel: "01 Dec", painVas: 4, romDeg: 58 },
+      { sessionLabel: "S12", dateLabel: "14 Dec", painVas: 3, romDeg: 70 },
+      { sessionLabel: "S16", dateLabel: "28 Dec", painVas: 2, romDeg: 82 },
+    ],
+    soapNotes: [
+      {
+        id: "soap-2045-1",
+        dateLabel: "28 Dec 2026",
+        clinicianName: "Dr. Rohan Das",
+        painVas: 2,
+        romDeg: 82,
+        subjective: "Family reports independent indoor transfers with minimal supervision.",
+        objective: "Berg Balance 41/56; smoother heel-strike symmetry.",
+        assessment: "High adherence yielding measurable gait recovery.",
+        plan: "Begin supervised outdoor curb training; discuss renewal plan.",
+      },
+    ],
+    consent: {
+      signed: true,
+      signedAt: "19 Nov 2026, 08:50 AM",
+      allergies: "None reported",
+      surgicalHistory: "Ischemic stroke recovery (Oct 2026)",
+      primaryPainArea: "Left hemiparetic shoulder & ankle",
+    },
+    documents: [
+      {
+        id: "doc-2045-1",
+        title: "Neurology_Rehab_Referral.pdf",
+        category: "Referral",
+        uploadedAt: "19 Nov 2026",
+        sizeLabel: "340 KB",
+      },
+    ],
   },
   {
     id: "KR-2044",
@@ -533,6 +689,40 @@ export const INITIAL_CASES: IntakeCase[] = [
       isPriority: false,
       timeShort: "09:11",
     }),
+    recoveryTrend: [
+      { sessionLabel: "S1", dateLabel: "10 Dec", painVas: 6, romDeg: 105 },
+      { sessionLabel: "S2", dateLabel: "17 Dec", painVas: 5, romDeg: 120 },
+      { sessionLabel: "S4", dateLabel: "28 Dec", painVas: 4, romDeg: 135 },
+    ],
+    soapNotes: [
+      {
+        id: "soap-2044-1",
+        dateLabel: "17 Dec 2026",
+        clinicianName: "Dr. Kabir Mehta",
+        painVas: 5,
+        romDeg: 120,
+        subjective: "Less night discomfort when lying on right side.",
+        objective: "Overhead abduction 120 deg without scapular hiking.",
+        assessment: "Good rotator cuff endurance build.",
+        plan: "Increase band tension to medium; avoid overhead serving for 2 weeks.",
+      },
+    ],
+    consent: {
+      signed: false,
+      signedAt: "Pending pre-visit signature",
+      allergies: "None reported",
+      surgicalHistory: "None",
+      primaryPainArea: "Right shoulder supraspinatus",
+    },
+    documents: [
+      {
+        id: "doc-2044-1",
+        title: "Shoulder_Ultrasound_Summary.pdf",
+        category: "Imaging",
+        uploadedAt: "10 Dec 2026",
+        sizeLabel: "290 KB",
+      },
+    ],
   },
   {
     id: "KR-2043",
@@ -571,6 +761,40 @@ export const INITIAL_CASES: IntakeCase[] = [
       isPriority: false,
       timeShort: "08:46",
     }),
+    recoveryTrend: [
+      { sessionLabel: "S1", dateLabel: "05 Dec", painVas: 5, romDeg: 50 },
+      { sessionLabel: "S4", dateLabel: "14 Dec", painVas: 3, romDeg: 68 },
+      { sessionLabel: "S8", dateLabel: "28 Dec", painVas: 1, romDeg: 85 },
+    ],
+    soapNotes: [
+      {
+        id: "soap-2043-1",
+        dateLabel: "28 Dec 2026",
+        clinicianName: "Dr. Meera Nair",
+        painVas: 1,
+        romDeg: 85,
+        subjective: "Minimal dizziness during quick head turns this week.",
+        objective: "DGI improved to 20/24; stable tandem stance 30 seconds.",
+        assessment: "Near completion of vestibular protocol.",
+        plan: "Transition to maintenance balance drills after session 10.",
+      },
+    ],
+    consent: {
+      signed: true,
+      signedAt: "05 Dec 2026, 09:20 AM",
+      allergies: "None reported",
+      surgicalHistory: "None",
+      primaryPainArea: "Cervical-vestibular balance",
+    },
+    documents: [
+      {
+        id: "doc-2043-1",
+        title: "Neuro_Otology_Evaluation.pdf",
+        category: "Referral",
+        uploadedAt: "05 Dec 2026",
+        sizeLabel: "310 KB",
+      },
+    ],
   },
 ];
 
@@ -585,6 +809,8 @@ export const INITIAL_PACKAGES: RehabPackageRecord[] = [
     totalSessions: 12,
     completedSessions: 3,
     totalValueInr: 36000,
+    paidAmountInr: 36000,
+    paymentStatus: "Paid",
     nextSessionSlot: "Today, 11:00",
     renewalStatus: "On Track",
     startedDate: "14 Dec 2026",
@@ -599,6 +825,8 @@ export const INITIAL_PACKAGES: RehabPackageRecord[] = [
     totalSessions: 8,
     completedSessions: 7,
     totalValueInr: 24000,
+    paidAmountInr: 24000,
+    paymentStatus: "Paid",
     nextSessionSlot: "Today, 14:30",
     renewalStatus: "Auto-Renewal Trigger",
     startedDate: "02 Dec 2026",
@@ -613,6 +841,8 @@ export const INITIAL_PACKAGES: RehabPackageRecord[] = [
     totalSessions: 20,
     completedSessions: 16,
     totalValueInr: 52000,
+    paidAmountInr: 26000,
+    paymentStatus: "Deposit Paid",
     nextSessionSlot: "Today, 10:00",
     renewalStatus: "Auto-Renewal Trigger",
     startedDate: "19 Nov 2026",
@@ -627,6 +857,8 @@ export const INITIAL_PACKAGES: RehabPackageRecord[] = [
     totalSessions: 10,
     completedSessions: 8,
     totalValueInr: 28000,
+    paidAmountInr: 28000,
+    paymentStatus: "Paid",
     nextSessionSlot: "Tomorrow, 10:00",
     renewalStatus: "Auto-Renewal Trigger",
     startedDate: "05 Dec 2026",
@@ -641,6 +873,8 @@ export const INITIAL_PACKAGES: RehabPackageRecord[] = [
     totalSessions: 10,
     completedSessions: 2,
     totalValueInr: 32000,
+    paidAmountInr: 0,
+    paymentStatus: "Pending",
     nextSessionSlot: "Today, 15:30",
     renewalStatus: "On Track",
     startedDate: "22 Dec 2026",
@@ -655,9 +889,64 @@ export const INITIAL_PACKAGES: RehabPackageRecord[] = [
     totalSessions: 10,
     completedSessions: 4,
     totalValueInr: 25000,
+    paidAmountInr: 10000,
+    paymentStatus: "Deposit Paid",
     nextSessionSlot: "Today, 17:30",
     renewalStatus: "On Track",
     startedDate: "10 Dec 2026",
+  },
+];
+
+export const INITIAL_WAITLIST: WaitlistPatient[] = [
+  {
+    id: "WL-101",
+    patientName: "Devika Sethi",
+    phone: "+91 00000 00000",
+    condition: "Cervical Disc Pain",
+    preferredMode: "Hospital Clinic Visit",
+    preferredWindow: "Today, Afternoon",
+    offered: false,
+  },
+  {
+    id: "WL-102",
+    patientName: "Pranav Joshi",
+    phone: "+91 00000 00000",
+    condition: "Hamstring Strain",
+    preferredMode: "Online Tele-Rehab",
+    preferredWindow: "Tomorrow, Morning",
+    offered: false,
+  },
+];
+
+export const REFERRAL_SOURCES: ReadonlyArray<{
+  doctor: string;
+  department: string;
+  patients: number;
+  revenueInr: number;
+}> = [
+  {
+    doctor: "Dr. R. K. Malhotra",
+    department: "Orthopaedics & ACL",
+    patients: 14,
+    revenueInr: 468000,
+  },
+  {
+    doctor: "Dr. S. Krishnan",
+    department: "Joint Replacement",
+    patients: 11,
+    revenueInr: 352000,
+  },
+  {
+    doctor: "Dr. P. Narayanan",
+    department: "Spine Unit",
+    patients: 8,
+    revenueInr: 192000,
+  },
+  {
+    doctor: "Direct WhatsApp Discovery",
+    department: "Self-Referred",
+    patients: 19,
+    revenueInr: 494000,
   },
 ];
 

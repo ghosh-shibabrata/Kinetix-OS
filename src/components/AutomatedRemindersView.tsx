@@ -36,6 +36,16 @@ function getMessageTypeBadge(type: ReminderMessageType): string {
       return "bg-rose-50 text-rose-700 ring-1 ring-rose-200/80";
     case "Package Renewal Alert":
       return "bg-zinc-100 text-zinc-800 ring-1 ring-zinc-300/70";
+    case "Payment Link":
+      return "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200/80";
+    case "Exercise Plan":
+      return "bg-teal-50 text-teal-800 ring-1 ring-teal-200/80";
+    case "On the Way Update":
+      return "bg-zinc-100 text-zinc-800 ring-1 ring-zinc-300/70";
+    case "Waitlist Slot Offer":
+      return "bg-amber-50 text-amber-800 ring-1 ring-amber-200/80";
+    case "Video Link Sent":
+      return "bg-teal-50 text-teal-800 ring-1 ring-teal-200/80";
   }
 }
 
@@ -157,8 +167,81 @@ export function AutomatedRemindersView({
             })}
           </div>
 
-          {/* Clean Scannable Table */}
-          <div className="clinical-scroll overflow-x-auto">
+          {/* Mobile Card Stack (zero cut, expands message preview inline) */}
+          <div className="divide-y divide-zinc-200 md:hidden">
+            {filtered.length === 0 ? (
+              <p className="px-4 py-10 text-center text-[12px] text-zinc-500">
+                No messages match &ldquo;{activeFilter}&rdquo;.
+              </p>
+            ) : (
+              filtered.map((item) => {
+                const isSelected = selectedReminder?.id === item.id;
+                return (
+                  <button
+                    key={`mob-${item.id}`}
+                    type="button"
+                    onClick={() => setSelectedId(item.id)}
+                    className={`block w-full px-3.5 py-3.5 text-left transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-teal-50/45"
+                        : item.isLiveNew
+                          ? "animate-clinical-flash"
+                          : "bg-white"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[13px] font-semibold text-zinc-950">
+                            {item.patientName}
+                          </span>
+                          {item.isLiveNew && (
+                            <span className="rounded bg-teal-700 px-1 py-0.5 font-mono text-[8.5px] font-semibold uppercase text-white">
+                              New
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-0.5 text-[10.5px] text-zinc-500">
+                          {item.clinicianName} &bull; {item.scheduledTime}
+                        </p>
+                      </div>
+                      {item.status === "Delivered" ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 ring-1 ring-emerald-200/80">
+                          Delivered
+                        </span>
+                      ) : (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-700">
+                          Scheduled
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mt-2 flex items-center gap-2">
+                      <span
+                        className={`inline-flex rounded px-2 py-0.5 text-[10.5px] font-medium ${getMessageTypeBadge(
+                          item.messageType
+                        )}`}
+                      >
+                        {item.messageType}
+                      </span>
+                      <span className="text-[10.5px] text-zinc-400">
+                        WhatsApp
+                      </span>
+                    </div>
+
+                    {isSelected && (
+                      <div className="mt-2.5 rounded-md border border-zinc-200 bg-white p-2.5 text-[11.5px] leading-relaxed text-zinc-700">
+                        {item.messageBody}
+                      </div>
+                    )}
+                  </button>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop Clean Scannable Table */}
+          <div className="clinical-scroll hidden overflow-x-auto md:block">
             <table className="w-full min-w-[660px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-zinc-200 bg-white text-[10px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
@@ -263,10 +346,10 @@ export function AutomatedRemindersView({
           </div>
         </section>
 
-        {/* Right: Exact Plain-English WhatsApp Message Preview */}
+        {/* Right: Exact Plain-English WhatsApp Message Preview (desktop/tablet; mobile expands inline) */}
         <aside
           aria-label="WhatsApp Message Preview"
-          className="overflow-hidden rounded-lg border border-zinc-200 bg-white xl:sticky xl:top-[72px]"
+          className="hidden overflow-hidden rounded-lg border border-zinc-200 bg-white md:block xl:sticky xl:top-[72px]"
         >
           <div className="border-b border-zinc-200 px-4 py-3">
             <p className="text-[12px] font-semibold tracking-tight text-zinc-950">

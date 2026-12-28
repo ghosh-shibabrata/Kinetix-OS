@@ -2,6 +2,7 @@
 
 import {
   Activity,
+  BarChart3,
   Bell,
   ChevronLeft,
   ChevronRight,
@@ -62,6 +63,12 @@ const NAV_ITEMS: ReadonlyArray<NavDef> = [
     label: "Automated Reminders",
     shortLabel: "Reminders",
     icon: Bell,
+  },
+  {
+    id: "summary",
+    label: "Clinic Summary",
+    shortLabel: "Summary",
+    icon: BarChart3,
   },
 ];
 

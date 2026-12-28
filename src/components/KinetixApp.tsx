@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AutomatedRemindersView } from "@/components/AutomatedRemindersView";
+import { ClinicSummaryView } from "@/components/ClinicSummaryView";
 import { KpiStrip } from "@/components/KpiStrip";
 import { LiveQueueView } from "@/components/LiveQueueView";
+import { OnlineSessionModal } from "@/components/OnlineSessionModal";
 import { PatientDossierDrawer } from "@/components/PatientDossierDrawer";
 import { PatientExperienceView } from "@/components/PatientExperienceView";
 import { RosterPackagesView } from "@/components/RosterPackagesView";
@@ -23,6 +25,7 @@ import {
   INITIAL_PACKAGES,
   INITIAL_POST_OP_CASES,
   INITIAL_REMINDERS,
+  INITIAL_WAITLIST,
   NEW_BOOKING_REVENUE_INCREMENT,
   NEXT_CASE_NUMBER_START,
   formatInr,
@@ -38,8 +41,11 @@ import type {
   IntakeCase,
   LocationScope,
   QueueFilter,
+  RecoveryPoint,
   RehabPackageRecord,
+  SoapNoteEntry,
   ToastNotice,
+  WaitlistPatient,
 } from "@/types/kinetix";
 
 export function KinetixApp() {
@@ -60,6 +66,7 @@ export function KinetixApp() {
     useState<RehabPackageRecord[]>(INITIAL_PACKAGES);
   const [reminders, setReminders] =
     useState<AutomatedReminderItem[]>(INITIAL_REMINDERS);
+  const [waitlist, setWaitlist] = useState<WaitlistPatient[]>(INITIAL_WAITLIST);
 
   const [bookingsToday, setBookingsToday] = useState<number>(
     INITIAL_BOOKINGS_TODAY
@@ -70,6 +77,9 @@ export function KinetixApp() {
   );
 
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
+  const [onlineSessionCaseId, setOnlineSessionCaseId] = useState<string | null>(
+    null
+  );
   const [lastUpdatedClinicianId, setLastUpdatedClinicianId] =
     useState<ClinicianId | null>(null);
   const [resetKey, setResetKey] = useState<number>(0);
@@ -99,6 +109,21 @@ export function KinetixApp() {
     }, 4800);
     toastTimersRef.current.push(timer);
   }, []);
+
+  const pushReminder = useCallback(
+    (item: Omit<AutomatedReminderItem, "id" | "isLiveNew">) => {
+      const next: AutomatedReminderItem = {
+        ...item,
+        id: `REM-${nextRemNumRef.current++}`,
+        isLiveNew: true,
+      };
+      setReminders((prev) => [
+        next,
+        ...prev.map((r) => ({ ...r, isLiveNew: false })),
+      ]);
+    },
+    []
+  );
 
   const peekNextCaseId = useCallback(() => {
     return `KR-${nextCaseNumRef.current}`;
@@ -171,22 +196,38 @@ export function KinetixApp() {
         routingRule: routing.routingRule,
         isLiveNew: true,
         transcript: payload.transcript,
+        recoveryTrend: [
+          {
+            sessionLabel: "S1",
+            dateLabel: "Today",
+            painVas: payload.isPriority ? 7 : 5,
+            romDeg: payload.isPriority ? 58 : 75,
+          },
+        ],
+        soapNotes: [],
+        consent: {
+          signed: false,
+          signedAt: "Pending pre-visit signature",
+          allergies: "To be confirmed at intake",
+          surgicalHistory: payload.isPriority
+            ? "Post-surgical discharge summary pending upload"
+            : "None reported yet",
+          primaryPainArea: payload.category,
+        },
+        documents: [],
       };
 
-      // Prepend case to Live Queue
       setCases((prev) => [
         newCase,
         ...prev.map((row) => ({ ...row, isLiveNew: false })),
       ]);
 
-      // Increment KPIs
       setBookingsToday((prev) => prev + 1);
       setDailyRevenue((prev) => prev + NEW_BOOKING_REVENUE_INCREMENT);
       if (payload.isPriority) {
         setPostOpCases((prev) => prev + 1);
       }
 
-      // Add package entry in Patient Roster & Packages
       const newPkg: RehabPackageRecord = {
         id: `PKG-${nextPkgNumRef.current++}`,
         patientName: payload.patientName,
@@ -197,13 +238,14 @@ export function KinetixApp() {
         totalSessions: packageTotal,
         completedSessions: 1,
         totalValueInr: packageVal,
+        paidAmountInr: 0,
+        paymentStatus: "Pending",
         nextSessionSlot: payload.slot,
         renewalStatus: "On Track",
         startedDate: "Today",
       };
       setPackages((prev) => [newPkg, ...prev]);
 
-      // Update assigned clinician utilization & next available slot
       setClinicians((prev) =>
         prev.map((c) => {
           if (c.id !== routing.clinicianId) return c;
@@ -219,7 +261,6 @@ export function KinetixApp() {
       );
       setLastUpdatedClinicianId(routing.clinicianId);
 
-      // Immediately add plain-English "Booking Confirmed" + "24h Reminder" (and 48h Post-Op Check-in if priority)
       const firstName = payload.patientName.split(" ")[0];
       const baseNum = nextRemNumRef.current;
       nextRemNumRef.current += payload.isPriority ? 3 : 2;
@@ -277,7 +318,6 @@ export function KinetixApp() {
         ...prev.map((item) => ({ ...item, isLiveNew: false })),
       ]);
 
-      // Clear active filters so the new booking is visible right away
       setActiveQueueFilter("All");
       setLocationScope("All Locations");
 
@@ -310,30 +350,142 @@ export function KinetixApp() {
 
   const handleTriggerReminder = useCallback(
     (intake: IntakeCase) => {
-      const nowLabel = formatTimeAmPm();
       const firstName = intake.patientName.split(" ")[0];
-      const newRem: AutomatedReminderItem = {
-        id: `REM-${nextRemNumRef.current++}`,
+      pushReminder({
         caseId: intake.id,
         patientName: intake.patientName,
         phone: intake.phone,
         messageType: "2h Reminder",
-        scheduledTime: `Today, ${nowLabel}`,
+        scheduledTime: `Today, ${formatTimeAmPm()}`,
         channel: "WhatsApp",
         status: "Delivered",
         clinicianName: intake.clinicianName,
         visitSlot: intake.slot,
         messageBody: `Hello ${firstName}, reminder: Your physiotherapy session with ${intake.clinicianName} (${intake.slot}) is coming up soon. Please keep prior reports or imaging handy. Reply if you need assistance finding the clinic.`,
-        isLiveNew: true,
-      };
-      setReminders((prev) => [
-        newRem,
-        ...prev.map((r) => ({ ...r, isLiveNew: false })),
-      ]);
+      });
       pushToast({
         title: "2h Reminder Sent",
         detail: `WhatsApp reminder delivered to ${intake.patientName}.`,
         tone: "amber",
+      });
+    },
+    [pushReminder, pushToast]
+  );
+
+  const handleSendExercisePlan = useCallback(
+    (intake: IntakeCase) => {
+      const firstName = intake.patientName.split(" ")[0];
+      setCases((prev) =>
+        prev.map((row) =>
+          row.id === intake.id ? { ...row, hepSent: true } : row
+        )
+      );
+      pushReminder({
+        caseId: intake.id,
+        patientName: intake.patientName,
+        phone: intake.phone,
+        messageType: "Exercise Plan",
+        scheduledTime: `Today, ${formatTimeAmPm()}`,
+        channel: "WhatsApp",
+        status: "Delivered",
+        clinicianName: intake.clinicianName,
+        visitSlot: intake.slot,
+        messageBody: `Hello ${firstName}, ${intake.clinicianName} has shared your guided home exercise plan for ${intake.conditionProtocol}. Complete 2 gentle sets daily and stop if pain rises above 5/10.`,
+      });
+      pushToast({
+        title: "Home Exercise Plan Sent",
+        detail: `Guided routine delivered to ${intake.patientName} on WhatsApp.`,
+        tone: "teal",
+      });
+    },
+    [pushReminder, pushToast]
+  );
+
+  const handleAddSoapNote = useCallback(
+    (
+      caseId: string,
+      noteData: Omit<SoapNoteEntry, "id" | "dateLabel" | "clinicianName">,
+      point: Omit<RecoveryPoint, "sessionLabel" | "dateLabel">
+    ) => {
+      const todayShort = new Date().toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+      });
+      const todayFull = new Date().toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+
+      setCases((prev) =>
+        prev.map((row) => {
+          if (row.id !== caseId) return row;
+          const nextIdx = row.recoveryTrend.length + 1;
+          const newNote: SoapNoteEntry = {
+            ...noteData,
+            id: `soap-${Date.now()}`,
+            dateLabel: todayFull,
+            clinicianName: row.clinicianName,
+          };
+          return {
+            ...row,
+            painScore: `${noteData.painVas} / 10 (VAS)`,
+            mobilityScore: `ROM ${noteData.romDeg} deg`,
+            recoveryTrend: [
+              ...row.recoveryTrend,
+              {
+                sessionLabel: `S${nextIdx}`,
+                dateLabel: todayShort,
+                painVas: point.painVas,
+                romDeg: point.romDeg,
+              },
+            ],
+            soapNotes: [newNote, ...row.soapNotes],
+          };
+        })
+      );
+
+      pushToast({
+        title: "Session Note Saved",
+        detail: `Recovery chart updated for ${caseId} (Pain ${noteData.painVas}/10, ROM ${noteData.romDeg} deg).`,
+        tone: "emerald",
+      });
+    },
+    [pushToast]
+  );
+
+  const handleMarkConsentSigned = useCallback(
+    (caseId: string) => {
+      const stamped = `Today, ${formatTimeAmPm()}`;
+      setCases((prev) =>
+        prev.map((row) =>
+          row.id === caseId
+            ? {
+                ...row,
+                consent: {
+                  ...row.consent,
+                  signed: true,
+                  signedAt: stamped,
+                },
+              }
+            : row
+        )
+      );
+      pushToast({
+        title: "Digital Consent Recorded",
+        detail: `Patient consent marked signed for ${caseId}.`,
+        tone: "emerald",
+      });
+    },
+    [pushToast]
+  );
+
+  const handlePreviewDocument = useCallback(
+    (docTitle: string) => {
+      pushToast({
+        title: "Document Ready",
+        detail: `Opened secure clinical preview for ${docTitle}.`,
+        tone: "teal",
       });
     },
     [pushToast]
@@ -426,8 +578,7 @@ export function KinetixApp() {
         target.renewalStatus !== "Auto-Renewal Trigger"
       ) {
         const firstName = target.patientName.split(" ")[0];
-        const renewalRem: AutomatedReminderItem = {
-          id: `REM-${nextRemNumRef.current++}`,
+        pushReminder({
           caseId: pkgId,
           patientName: target.patientName,
           phone: target.phone,
@@ -438,12 +589,7 @@ export function KinetixApp() {
           clinicianName: target.clinicianName,
           visitSlot: target.nextSessionSlot,
           messageBody: `Hello ${firstName}, you have completed ${nextCount} of ${target.totalSessions} sessions in your ${target.protocolName} with ${target.clinicianName}. Reply YES if you would like to continue seamlessly with your next care plan.`,
-          isLiveNew: true,
-        };
-        setReminders((prev) => [
-          renewalRem,
-          ...prev.map((r) => ({ ...r, isLiveNew: false })),
-        ]);
+        });
 
         pushToast({
           title: "Package Renewal Alert Queued",
@@ -458,7 +604,152 @@ export function KinetixApp() {
         });
       }
     },
-    [packages, pushToast]
+    [packages, pushReminder, pushToast]
+  );
+
+  const handleSendPaymentLink = useCallback(
+    (pkg: RehabPackageRecord) => {
+      const balance = Math.max(0, pkg.totalValueInr - pkg.paidAmountInr);
+      const firstName = pkg.patientName.split(" ")[0];
+      pushReminder({
+        caseId: pkg.id,
+        patientName: pkg.patientName,
+        phone: pkg.phone,
+        messageType: "Payment Link",
+        scheduledTime: `Today, ${formatTimeAmPm()}`,
+        channel: "WhatsApp",
+        status: "Delivered",
+        clinicianName: pkg.clinicianName,
+        visitSlot: pkg.nextSessionSlot,
+        messageBody: `Hello ${firstName}, please find your secure UPI payment link for ${formatInr(
+          balance
+        )} toward ${pkg.protocolName} (UPI: kinetix@upi). Your GST-ready receipt will be shared automatically upon payment.`,
+      });
+      pushToast({
+        title: "UPI Payment Link Sent",
+        detail: `${formatInr(balance)} payment link delivered to ${pkg.patientName}.`,
+        tone: "emerald",
+      });
+    },
+    [pushReminder, pushToast]
+  );
+
+  const handleMarkPackagePaid = useCallback(
+    (pkgId: string) => {
+      setPackages((prev) =>
+        prev.map((p) =>
+          p.id === pkgId
+            ? { ...p, paidAmountInr: p.totalValueInr, paymentStatus: "Paid" }
+            : p
+        )
+      );
+      pushToast({
+        title: "Package Marked Paid",
+        detail: `Receipt finalized for ${pkgId}.`,
+        tone: "emerald",
+      });
+    },
+    [pushToast]
+  );
+
+  const handleNotifyOnTheWay = useCallback(
+    (clinician: Clinician) => {
+      const homeCase = cases.find(
+        (c) =>
+          c.clinicianId === clinician.id &&
+          c.modality === "Home Visit Dispatch"
+      );
+      const targetName = homeCase?.patientName ?? "Home Visit Patient";
+      const firstName = targetName.split(" ")[0];
+
+      pushReminder({
+        caseId: homeCase?.id ?? "HOME-FLEET",
+        patientName: targetName,
+        phone: homeCase?.phone ?? "+91 00000 00000",
+        messageType: "On the Way Update",
+        scheduledTime: `Today, ${formatTimeAmPm()}`,
+        channel: "WhatsApp",
+        status: "Delivered",
+        clinicianName: clinician.name,
+        visitSlot: homeCase?.slot ?? clinician.nextAvailableSlot,
+        messageBody: `Hello ${firstName}, ${clinician.name} is now on the way for your home physiotherapy session and will arrive in approximately 20 minutes.`,
+      });
+
+      pushToast({
+        title: "Arrival Update Sent",
+        detail: `${clinician.name}'s 'On the Way' alert sent to ${targetName}.`,
+        tone: "teal",
+      });
+    },
+    [cases, pushReminder, pushToast]
+  );
+
+  const handleOfferWaitlistSlot = useCallback(
+    (patient: WaitlistPatient) => {
+      setWaitlist((prev) =>
+        prev.map((w) => (w.id === patient.id ? { ...w, offered: true } : w))
+      );
+      const firstName = patient.patientName.split(" ")[0];
+      pushReminder({
+        caseId: patient.id,
+        patientName: patient.patientName,
+        phone: patient.phone,
+        messageType: "Waitlist Slot Offer",
+        scheduledTime: `Today, ${formatTimeAmPm()}`,
+        channel: "WhatsApp",
+        status: "Delivered",
+        clinicianName: "Kinetix Desk",
+        visitSlot: patient.preferredWindow,
+        messageBody: `Hello ${firstName}, a priority slot just opened for ${patient.condition} (${patient.preferredMode}, ${patient.preferredWindow}). Reply YES within 30 minutes to confirm this appointment.`,
+      });
+      pushToast({
+        title: "Freed Slot Offered",
+        detail: `WhatsApp offer sent to waitlisted patient ${patient.patientName}.`,
+        tone: "emerald",
+      });
+    },
+    [pushReminder, pushToast]
+  );
+
+  const handleSendVideoLink = useCallback(
+    (intake: IntakeCase) => {
+      const firstName = intake.patientName.split(" ")[0];
+      pushReminder({
+        caseId: intake.id,
+        patientName: intake.patientName,
+        phone: intake.phone,
+        messageType: "Video Link Sent",
+        scheduledTime: `Today, ${formatTimeAmPm()}`,
+        channel: "WhatsApp",
+        status: "Delivered",
+        clinicianName: intake.clinicianName,
+        visitSlot: intake.slot,
+        messageBody: `Hello ${firstName}, your encrypted Tele-Rehab video session with ${intake.clinicianName} (${intake.slot}) is ready. Join here: https://meet.kinetix.local/session/${intake.id}`,
+      });
+      pushToast({
+        title: "Video Link Sent on WhatsApp",
+        detail: `Private session link delivered to ${intake.patientName}.`,
+        tone: "teal",
+      });
+    },
+    [pushReminder, pushToast]
+  );
+
+  const handleEndOnlineSession = useCallback(
+    (intake: IntakeCase, durationLabel: string) => {
+      setOnlineSessionCaseId(null);
+      setCases((prev) =>
+        prev.map((row) =>
+          row.id === intake.id ? { ...row, status: "Checked In" } : row
+        )
+      );
+      pushToast({
+        title: `Online Session Ended (${durationLabel})`,
+        detail: `${intake.patientName} (${intake.id}) marked completed in Live Operations.`,
+        tone: "emerald",
+      });
+    },
+    [pushToast]
   );
 
   const handleResetSession = useCallback(() => {
@@ -473,6 +764,7 @@ export function KinetixApp() {
     setClinicians(INITIAL_CLINICIANS);
     setPackages(INITIAL_PACKAGES);
     setReminders(INITIAL_REMINDERS);
+    setWaitlist(INITIAL_WAITLIST);
     setBookingsToday(INITIAL_BOOKINGS_TODAY);
     setPostOpCases(INITIAL_POST_OP_CASES);
     setDailyRevenue(INITIAL_DAILY_REVENUE);
@@ -480,6 +772,7 @@ export function KinetixApp() {
     setSearchQuery("");
     setActiveQueueFilter("All");
     setSelectedCaseId(null);
+    setOnlineSessionCaseId(null);
     setLastUpdatedClinicianId(null);
     setSimulatorVisible(true);
     setActiveView("operations");
@@ -493,7 +786,6 @@ export function KinetixApp() {
     });
   }, [pushToast]);
 
-  // Apply location scope + search across views
   const query = searchQuery.trim().toLowerCase();
 
   const visibleCases = useMemo(() => {
@@ -548,9 +840,12 @@ export function KinetixApp() {
   const activeCase = selectedCaseId
     ? cases.find((c) => c.id === selectedCaseId) ?? null
     : null;
+  const onlineSessionCase = onlineSessionCaseId
+    ? cases.find((c) => c.id === onlineSessionCaseId) ?? null
+    : null;
 
   return (
-    <div className="flex min-h-screen bg-[#FAFAFA] text-zinc-950">
+    <div className="flex min-h-screen w-full max-w-full overflow-x-clip bg-[#FAFAFA] text-zinc-950">
       <Sidebar
         activeView={activeView}
         onSelectView={setActiveView}
@@ -578,7 +873,7 @@ export function KinetixApp() {
 
         <ToastStack toasts={toasts} onDismiss={dismissToast} />
 
-        <main className="flex-1 p-4 lg:p-5">
+        <main className="w-full min-w-0 flex-1 p-3 sm:p-4 lg:p-5">
           {activeView === "patient-experience" && (
             <PatientExperienceView
               resetKey={resetKey}
@@ -608,6 +903,9 @@ export function KinetixApp() {
                   activeFilter={activeQueueFilter}
                   onFilterChange={setActiveQueueFilter}
                   onSelectCase={(intake) => setSelectedCaseId(intake.id)}
+                  onStartOnlineSession={(intake) =>
+                    setOnlineSessionCaseId(intake.id)
+                  }
                 />
 
                 {simulatorVisible && (
@@ -625,6 +923,8 @@ export function KinetixApp() {
             <RosterPackagesView
               packages={visiblePackages}
               onLogSession={handleLogSession}
+              onSendPaymentLink={handleSendPaymentLink}
+              onMarkPackagePaid={handleMarkPackagePaid}
             />
           )}
 
@@ -632,11 +932,20 @@ export function KinetixApp() {
             <TherapistDispatchView
               clinicians={clinicians}
               lastUpdatedClinicianId={lastUpdatedClinicianId}
+              onNotifyOnTheWay={handleNotifyOnTheWay}
             />
           )}
 
           {activeView === "reminders" && (
             <AutomatedRemindersView reminders={visibleReminders} />
+          )}
+
+          {activeView === "summary" && (
+            <ClinicSummaryView
+              cases={cases}
+              waitlist={waitlist}
+              onOfferWaitlistSlot={handleOfferWaitlistSlot}
+            />
           )}
         </main>
       </div>
@@ -647,7 +956,23 @@ export function KinetixApp() {
         onClose={() => setSelectedCaseId(null)}
         onMarkCheckedIn={handleMarkCheckedIn}
         onTriggerReminder={handleTriggerReminder}
+        onSendExercisePlan={handleSendExercisePlan}
+        onStartOnlineSession={(intake) => {
+          setSelectedCaseId(null);
+          setOnlineSessionCaseId(intake.id);
+        }}
         onReassignClinician={handleReassignClinician}
+        onAddSoapNote={handleAddSoapNote}
+        onMarkConsentSigned={handleMarkConsentSigned}
+        onPreviewDocument={handlePreviewDocument}
+      />
+
+      <OnlineSessionModal
+        activeCase={onlineSessionCase}
+        onClose={() => setOnlineSessionCaseId(null)}
+        onSendVideoLink={handleSendVideoLink}
+        onSaveSessionNote={handleAddSoapNote}
+        onEndSession={handleEndOnlineSession}
       />
     </div>
   );

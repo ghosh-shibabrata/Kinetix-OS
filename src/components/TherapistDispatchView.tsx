@@ -1,16 +1,18 @@
 "use client";
 
-import { CalendarClock, MapPin } from "lucide-react";
+import { CalendarClock, Clock, MapPin, Navigation } from "lucide-react";
 import type { Clinician, ClinicianId } from "@/types/kinetix";
 
 interface TherapistDispatchViewProps {
   clinicians: Clinician[];
   lastUpdatedClinicianId: ClinicianId | null;
+  onNotifyOnTheWay: (clinician: Clinician) => void;
 }
 
 export function TherapistDispatchView({
   clinicians,
   lastUpdatedClinicianId,
+  onNotifyOnTheWay,
 }: TherapistDispatchViewProps) {
   const totalBooked = clinicians.reduce((acc, c) => acc + c.bookedSlots, 0);
   const totalCapacity = clinicians.reduce((acc, c) => acc + c.dailyCapacity, 0);
@@ -25,19 +27,17 @@ export function TherapistDispatchView({
             Real-Time Clinician Schedule &amp; Zone Coverage
           </h2>
           <p className="mt-0.5 text-[11.5px] text-zinc-500">
-            Slot utilization recalculates immediately when WhatsApp intake completes or clinicians are reassigned.
+            Slot utilization updates immediately after bookings or reassignments. Home-care visits include a 30-min travel buffer.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="text-right">
-            <p className="text-[10.5px] font-medium uppercase tracking-wider text-zinc-400">
-              Fleet Utilization
-            </p>
-            <p className="font-mono text-[15px] font-semibold text-zinc-950 tabular-nums">
-              {avgUtil}% &bull; {totalBooked}/{totalCapacity} slots
-            </p>
-          </div>
+        <div className="text-right">
+          <p className="text-[10.5px] font-medium uppercase tracking-wider text-zinc-400">
+            Fleet Utilization
+          </p>
+          <p className="font-mono text-[15px] font-semibold text-zinc-950 tabular-nums">
+            {avgUtil}% &bull; {totalBooked}/{totalCapacity} slots
+          </p>
         </div>
       </div>
 
@@ -49,6 +49,9 @@ export function TherapistDispatchView({
             Math.round((clinician.bookedSlots / clinician.dailyCapacity) * 100)
           );
           const isJustUpdated = lastUpdatedClinicianId === clinician.id;
+          const coversHomeVisits = clinician.modalities.includes(
+            "Home Visit Dispatch"
+          );
 
           return (
             <div
@@ -59,7 +62,6 @@ export function TherapistDispatchView({
                   : "border-zinc-200 hover:border-zinc-300"
               }`}
             >
-              {/* Top identity row */}
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-zinc-100 font-mono text-[12px] font-semibold text-zinc-900">
@@ -154,8 +156,8 @@ export function TherapistDispatchView({
                 </div>
               </div>
 
-              {/* Footer Next Slot */}
-              <div className="mt-auto pt-4">
+              {/* Footer Next Slot + Home Care Buffer / Notify */}
+              <div className="mt-auto space-y-2 pt-4">
                 <div className="flex items-center justify-between rounded-md border border-zinc-200/80 bg-[#FAFAFA] px-3 py-2 text-[11.5px]">
                   <span className="inline-flex items-center gap-1.5 text-zinc-500">
                     <CalendarClock
@@ -168,6 +170,23 @@ export function TherapistDispatchView({
                     {clinician.nextAvailableSlot}
                   </span>
                 </div>
+
+                {coversHomeVisits && (
+                  <div className="flex items-center justify-between gap-2 pt-0.5">
+                    <span className="inline-flex items-center gap-1 text-[10.5px] text-zinc-500">
+                      <Clock className="h-3 w-3 text-teal-700" strokeWidth={1.5} />
+                      30-min travel buffer active
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onNotifyOnTheWay(clinician)}
+                      className="inline-flex h-7 items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 text-[11px] font-medium text-zinc-700 transition-colors hover:border-teal-700/40 hover:bg-teal-50/50 hover:text-teal-900 cursor-pointer"
+                    >
+                      <Navigation className="h-3 w-3 text-teal-700" strokeWidth={1.5} />
+                      Notify On the Way
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           );

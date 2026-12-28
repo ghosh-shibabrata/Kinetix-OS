@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Home,
   Laptop,
+  Video,
 } from "lucide-react";
 import type {
   CaseStatus,
@@ -26,6 +27,7 @@ interface LiveQueueViewProps {
   activeFilter: QueueFilter;
   onFilterChange: (filter: QueueFilter) => void;
   onSelectCase: (intake: IntakeCase) => void;
+  onStartOnlineSession: (intake: IntakeCase) => void;
 }
 
 function matchesQueueFilter(row: IntakeCase, filter: QueueFilter): boolean {
@@ -74,6 +76,7 @@ export function LiveQueueView({
   activeFilter,
   onFilterChange,
   onSelectCase,
+  onStartOnlineSession,
 }: LiveQueueViewProps) {
   const filtered = cases.filter((row) => matchesQueueFilter(row, activeFilter));
 
@@ -130,8 +133,107 @@ export function LiveQueueView({
         </div>
       </div>
 
-      {/* High-density enterprise table */}
-      <div className="clinical-scroll overflow-x-auto">
+      {/* Mobile Card List (zero cut, zero horizontal scroll) */}
+      <div className="divide-y divide-zinc-200 md:hidden">
+        {filtered.length === 0 ? (
+          <p className="px-4 py-10 text-center text-[12.5px] text-zinc-500">
+            No intake cases match the active filter and search query.
+          </p>
+        ) : (
+          filtered.map((row) => {
+            const isCritical = row.priority === "Critical Post-Op";
+            return (
+              <div
+                key={`mob-${row.id}`}
+                role="button"
+                tabIndex={0}
+                onClick={() => onSelectCase(row)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelectCase(row);
+                  }
+                }}
+                className={`space-y-2.5 px-3.5 py-3.5 text-[12px] transition-colors active:bg-zinc-50 cursor-pointer ${
+                  row.isLiveNew ? "animate-clinical-flash" : "bg-white"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-mono text-[11px] font-semibold text-zinc-950 tabular-nums">
+                      {row.id}
+                    </span>
+                    <span className="font-mono text-[10.5px] text-zinc-500 tabular-nums">
+                      {row.timestamp}
+                    </span>
+                    {row.isLiveNew && (
+                      <span className="rounded bg-teal-700 px-1 py-0.5 font-mono text-[8.5px] font-semibold uppercase text-white">
+                        Live
+                      </span>
+                    )}
+                  </div>
+                  <StatusPill status={row.status} />
+                </div>
+
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-[13.5px] font-semibold text-zinc-950">
+                      {row.patientName}
+                    </p>
+                    {isCritical && (
+                      <span className="inline-flex items-center gap-1 rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 ring-1 ring-rose-200/80">
+                        <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
+                        Post-Op
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-[11.5px] text-zinc-600">
+                    {row.conditionProtocol}
+                  </p>
+                  <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-500">
+                    <span className="inline-flex items-center gap-1">
+                      <ModalityTinyIcon modality={row.modality} />
+                      {row.zoneLabel}
+                    </span>
+                    <span className="text-zinc-300">&bull;</span>
+                    <span className="font-mono tabular-nums">{row.slot}</span>
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-2">
+                  <div className="flex items-center gap-1.5 text-[11px] text-zinc-700">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded border border-zinc-200 bg-zinc-100 font-mono text-[9px] font-semibold">
+                      {row.clinicianInitials}
+                    </span>
+                    <span className="font-medium">{row.clinicianName}</span>
+                    <span className="text-zinc-300">&bull;</span>
+                    <span className="font-mono text-[10.5px] text-zinc-500 tabular-nums">
+                      {row.packageLabel}
+                    </span>
+                  </div>
+
+                  {row.modality === "Online Tele-Rehab" && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onStartOnlineSession(row);
+                      }}
+                      className="inline-flex items-center gap-1 rounded border border-teal-700/30 bg-teal-50 px-2 py-1 text-[10.5px] font-semibold text-teal-800 cursor-pointer"
+                    >
+                      <Video className="h-3 w-3" strokeWidth={1.75} />
+                      Join Video
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop High-density enterprise table */}
+      <div className="clinical-scroll hidden overflow-x-auto md:block">
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-zinc-200 bg-[#FAFAFA] text-[9.5px] font-semibold uppercase tracking-[0.06em] text-zinc-500">
@@ -211,6 +313,19 @@ export function LiveQueueView({
                       <p className="mt-0.5 font-mono text-[10px] text-zinc-500 tabular-nums whitespace-nowrap">
                         {row.slot}
                       </p>
+                      {row.modality === "Online Tele-Rehab" && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onStartOnlineSession(row);
+                          }}
+                          className="mt-1 inline-flex items-center gap-1 rounded border border-teal-700/30 bg-teal-50/80 px-1.5 py-0.5 text-[10px] font-semibold text-teal-800 transition-colors hover:bg-teal-700 hover:text-white cursor-pointer"
+                        >
+                          <Video className="h-2.5 w-2.5" strokeWidth={1.75} />
+                          Join Video
+                        </button>
+                      )}
                     </td>
 
                     {/* Priority & Triage */}
@@ -270,9 +385,9 @@ export function LiveQueueView({
       </div>
 
       {/* Footer note */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 bg-[#FAFAFA] px-4 py-2 text-[11px] text-zinc-500">
-        <span>Click any row to open the clinical intake dossier &amp; actions.</span>
-        <span className="font-mono text-[10.5px] text-zinc-500">
+      <div className="flex flex-col justify-between gap-1 border-t border-zinc-200 bg-[#FAFAFA] px-3.5 py-2.5 text-[10.5px] leading-relaxed text-zinc-500 sm:flex-row sm:items-center sm:px-4 sm:text-[11px]">
+        <span>Tap any row to open the clinical dossier &amp; actions.</span>
+        <span className="font-mono text-[10px] text-zinc-500 sm:text-[10.5px]">
           Routing: Post-Op -&gt; Sen &bull; Home -&gt; Das &bull; Neuro -&gt; Nair &bull; Spine -&gt; Mehta
         </span>
       </div>
